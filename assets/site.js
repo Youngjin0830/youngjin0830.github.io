@@ -18,15 +18,6 @@
   const line = (pts, c = "", close = "") => `<path class="${c}" d="M${pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}${close}"/>`;
   const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const figures = {
-    merge() { // 카시니 난형선: 두 방울이 합쳐지는 등위선
-      const k = 82, cx = 200, cy = 110;
-      return [.6, .78, .92, 1.03, 1.15, 1.28].map(b => {
-        const c = b === 1.03 ? "a" : "";
-        if (b > 1) return line(range(181, i => { const a = i * Math.PI / 90, r = Math.sqrt(Math.cos(2 * a) + Math.sqrt(b ** 4 - Math.sin(2 * a) ** 2)); return [cx + k * r * Math.cos(a), cy + k * r * Math.sin(a)]; }), c, "Z");
-        const m = Math.asin(b * b) / 2;
-        return [0, Math.PI].map(o => { const h = s => range(61, i => { const a = m * Math.sin((i / 30 - 1) * Math.PI / 2), r = Math.sqrt(Math.max(0, Math.cos(2 * a) + s * Math.sqrt(Math.max(0, b ** 4 - Math.sin(2 * a) ** 2)))); return [cx + k * r * Math.cos(a + o), cy + k * r * Math.sin(a + o)]; }); return line([...h(1), ...h(-1).reverse()], c, "Z"); }).join("");
-      }).join("");
-    },
     cube() { // 정육면체 표면 격자와 꼭짓점 중심의 등거리선
       const s = 100, X = [.866 * s, -.5 * s], Y = [-.866 * s, -.5 * s], Z = [0, s];
       const faces = [[X, Y], [X, Z], [Y, Z]], at = (u, v, a, b) => [200 + u[0] * a + v[0] * b, 108 + u[1] * a + v[1] * b];
@@ -54,7 +45,7 @@
     <h1>${t(S.name)}</h1><p class="other" lang="${ko ? "en" : "ko"}">${t(S.otherName)}</p>
     <p class="intro">${t(S.intro)}</p><p class="role">${t(S.role)}</p></div></div>
   <section class="s" id="research"><h2>${T.research}</h2>
-    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p><svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg></article>`).join("")}</div></section>
+    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${figures[r.figure] ? `<svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg>` : `<img src="${ko ? ".." : "."}/assets/${r.figure}.svg" alt="">`}</article>`).join("")}</div></section>
   <section class="s" id="publications"><h2>${T.publications}</h2>
     <div class="tools"><button class="btn" data-f="first">${T.first} ${P.filter(p => p.first).length}</button><button class="btn" data-f="all">${T.all} ${P.length}</button><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}"></div>
     <div id="list" lang="en" aria-live="polite"></div><button class="btn more" id="morePapers"></button></section>

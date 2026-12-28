@@ -36,6 +36,7 @@ h3{font-size:20px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
 .themes article:nth-child(1){background:var(--blue);color:#fff;--l:#ffffff75;--a:#fff}
 .themes article:nth-child(4){background:var(--ink);color:#fff;--l:#ffffff4d;--a:#6f86ff}
 .themes svg{display:block;width:100%;max-width:520px;height:auto;margin:clamp(32px,4vw,64px) auto 0;fill:none;stroke:var(--l);stroke-width:.8;overflow:visible}
+.themes img{--p:clamp(24px,3vw,48px);display:block;width:calc(100% + 2*var(--p));max-width:none;flex:1;min-height:0;aspect-ratio:1.62;object-fit:cover;mask-image:linear-gradient(transparent,#000 60%);-webkit-mask-image:linear-gradient(transparent,#000 60%);margin:12px calc(-1*var(--p)) calc(-1*var(--p))}
 .themes svg .a{stroke:var(--a);stroke-width:1.8}.themes svg .d{fill:var(--a);stroke:none}
 .themes h3{font-size:clamp(24px,2.5vw,38px);font-weight:700;line-height:1.2;letter-spacing:-.03em}
 .themes p{margin-top:12px;font-size:17px;line-height:1.5;opacity:.78;max-width:28em}
