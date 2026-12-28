@@ -5,7 +5,7 @@
 - 영어(기본) `index.html`, 한국어 `ko/index.html`. 빌드 과정이 없는 정적 사이트입니다.
 - 배포: GitHub 저장소의 Settings → Pages → Deploy from a branch → `main` / `/ (root)`
 - 파일을 고친 뒤 올리기 전에 `python3 tools/version.py`를 실행합니다. 방문자의 브라우저가 예전 파일을 쓰지 않게 합니다.
-- 연구 카드 그림: `node tools/spinodal.js`(평면 위 상분리), `node tools/surface.js`(매듭 곡면 위 상분리)로 다시 만듭니다.
+- 연구 카드 그림: `node tools/spinodal.js`(평면 위 상분리)로 다시 만듭니다. 곡면 카드는 `assets/sheet.js`가 화면에서 바로 계산합니다(바람·중력을 받는 탄성 곡면과 공 모양 장애물).
 
 ## 첫 화면 시뮬레이션
 
