@@ -24,8 +24,17 @@
       return faces.map(([u, v]) => range(9, i => line([at(u, v, i / 8, 0), at(u, v, i / 8, 1)]) + line([at(u, v, 0, i / 8), at(u, v, 1, i / 8)])).join("")
         + [.38, .72].map(r => line(range(31, i => at(u, v, r * Math.cos(i * Math.PI / 60), r * Math.sin(i * Math.PI / 60))), "a")).join("")).join("");
     },
-    ring() { // 가장자리에 입자가 모이는 커피 얼룩
-      return range(620, i => { const q = (i + .5) / 620, r = 98 * (q < .3 ? Math.sqrt(q / .3) * .84 : .84 + .16 * Math.pow((q - .3) / .7, .55)), a = i * 2.399963; return `<circle class="d" cx="${(200 + r * Math.cos(a)).toFixed(1)}" cy="${(110 + r * Math.sin(a)).toFixed(1)}" r="1.25"/>`; }).join("");
+    particles() { // 세 성분의 입자로 덮인 구형 방울. 입자는 구면에 붙은 원판이라 가장자리로 갈수록 납작해집니다.
+      const N = 1500, R = 100, L = [-.45, -.6, .66];
+      const dots = range(N, i => {
+        const y = 1 - (2 * i + 1) / N, q = Math.sqrt(1 - y * y), a = i * 2.399963, x = q * Math.cos(a), z = q * Math.sin(a);
+        if (z < .06) return "";
+        const g = Math.sin(2.6 * x + 1.7 * y + .8 * Math.sin(3 * y)) + .7 * Math.sin(3.1 * y - 2.2 * z + 1), light = Math.max(0, x * L[0] + y * L[1] + z * L[2]);
+        const c = g > .55 ? "var(--blue)" : g > -.45 ? "#8fa2ff" : "var(--ink)";
+        return `<ellipse rx="3.1" ry="${(3.1 * z).toFixed(2)}" transform="translate(${(200 + R * x).toFixed(1)} ${(104 + R * y).toFixed(1)}) rotate(${(Math.atan2(y, x) * 180 / Math.PI + 90).toFixed(0)})" fill="${c}" fill-opacity="${(.68 + .32 * light).toFixed(2)}"/>`;
+      }).join("");
+      return `<defs><radialGradient id="ball" cx=".34" cy=".26" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e3e7f3"/><stop offset="1" stop-color="#aab3d0"/></radialGradient><radialGradient id="shade"><stop offset="0" stop-color="#0b0d17" stop-opacity=".28"/><stop offset="1" stop-color="#0b0d17" stop-opacity="0"/></radialGradient></defs>
+        <g stroke="none"><ellipse cx="212" cy="213" rx="96" ry="13" fill="url(#shade)"/><circle cx="200" cy="104" r="102" fill="url(#ball)"/>${dots}</g>`;
     },
     surface() { // 변동성 곡면 모양의 격자
       const n = 22, at = (i, j) => { const x = i / n * 2 - 1, y = j / n, z = (.95 * x * x - .22 * x) * (1.15 - .85 * y) + .12 * y; return [200 + x * 100 - (y - .5) * 78, 152 + (y - .5) * 75 + x * 22 - z * 70]; };
