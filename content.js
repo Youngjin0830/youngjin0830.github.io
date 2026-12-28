@@ -15,7 +15,7 @@ window.SITE = {
   research: [
     { figure: "spinodal", title: { ko: "상태장 모델의 수치해법", en: "Numerical methods for phase-field models" },
       text: { ko: "Allen–Cahn과 Cahn–Hilliard 방정식을 정확하고 안정적으로 풉니다.", en: "Accurate, stable solvers for the Allen–Cahn and Cahn–Hilliard equations." } },
-    { figure: "drop", title: { ko: "곡면 위의 계산", en: "Computation on curved surfaces" },
+    { figure: "car", title: { ko: "곡면 위의 계산", en: "Computation on curved surfaces" },
       text: { ko: "휘어진 표면에서 일어나는 상분리와 유체 흐름을 계산합니다.", en: "Phase separation and fluid flow on curved surfaces." } },
     { figure: "particles", title: { ko: "다성분 유체와 입자", en: "Multi-component fluids and particles" },
       text: { ko: "섞이지 않는 유체와 입자의 움직임을 모사합니다.", en: "Simulating immiscible fluids and moving particles." } },
