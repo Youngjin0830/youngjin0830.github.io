@@ -120,7 +120,7 @@ else if (typeof document === "undefined") { // Web Worker: 요청을 받을 때�
   onmessage = e => { for (let i = 0; i < e.data.steps; i++) sim.step(); const out = sim.pack(e.data.buffer || new Uint8Array(DROP.X * DROP.Y * DROP.Z)); postMessage(out, [out.buffer]); };
 } else {
   const source = document.currentScript.src;
-  for (const canvas of document.querySelectorAll("canvas.surface")) show(canvas, source);
+  for (const canvas of document.querySelectorAll("canvas.surface:not([data-figure])")) show(canvas, source);
 }
 function show(canvas, source) {
   const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true }); if (!gl) return;
@@ -137,32 +137,52 @@ function show(canvas, source) {
     return g0.z*(g0.y*(g0.x*T(l.x,l.y,l.z) + g1.x*T(h.x,l.y,l.z)) + g1.y*(g0.x*T(l.x,h.y,l.z) + g1.x*T(h.x,h.y,l.z)))
          + g1.z*(g0.y*(g0.x*T(l.x,l.y,h.z) + g1.x*T(h.x,l.y,h.z)) + g1.y*(g0.x*T(l.x,h.y,h.z) + g1.x*T(h.x,h.y,h.z))); }
   vec3 normal(vec3 x){ const vec2 h = vec2(.9, 0); return -normalize(vec3(cubic(x+h.xyy) - cubic(x-h.xyy), cubic(x+h.yxy) - cubic(x-h.yxy), cubic(x+h.yyx) - cubic(x-h.yyx)) + 1e-6); }
+  // 촬영장 조명: 위쪽의 큰 조명판, 옆의 긴 조명, 아래의 푸른 반사. 방향은 화면 기준입니다.
+  float panel(vec2 q, vec2 c, vec2 h, float e){ vec2 d = abs(q - c) - h; return smoothstep(e, -e, max(d.x, d.y)); }
+  vec3 env(vec3 w){ vec3 d = vec3(dot(w, e1), dot(w, e2), dot(w, e3)); vec2 q = d.xy / (1.2 + d.z);
+    vec3 c = mix(vec3(.30,.36,.62), vec3(.86,.89,.97), smoothstep(-.75, .55, d.y)); c = mix(c, vec3(.10,.13,.36), .75 * smoothstep(.30, .0, abs(d.y + .12)) * smoothstep(.95, .2, abs(d.z)));
+    c += vec3(1.5) * panel(q, vec2(-.42, .52), vec2(.24, .17), .03) + vec3(.9,.95,1.1) * panel(q, vec2(.72, .15), vec2(.05, .42), .03) + vec3(.10,.18,.6) * smoothstep(-.3, -1., d.y); return c; }
+  vec3 back(vec3 w){ float y = dot(w, e2), x = dot(w, e1); return mix(vec3(.945,.953,.973), mix(vec3(.35,.45,.86), vec3(1.0), smoothstep(-.75, .75, y - .35 * x)), smoothstep(.12, .6, length(vec2(x, y)))); }
+  float hitBall(vec3 a, vec3 d){ vec3 m = a - b; float k = dot(m, d), h = k * k - dot(m, m) + r * r; if (h < 0.) return 1e5; k = -k - sqrt(h); return k > .01 ? k : 1e5; }
+  vec3 water = vec3(.112, .064, .008);
+  // 크롬 공: 조명과 물방울이 비칩니다.
+  vec3 chrome(vec3 x, vec3 d){
+    vec3 N = normalize(x - b), R = reflect(d, N), c = env(R); float t = .8, m = 0., close = 0.;
+    for (int i = 0; i < 26; i++) { float v = phi(x + R * t); if (v > .5) { m = 1.; break; } close = max(close, v); t += v < .01 ? 1.7 : .8; if (abs(x.y + R.y * t - n.y * .5) > n.y * .5 || abs(x.z + R.z * t - n.z * .5) > n.z * .5) break; }
+    if (m > 0.) { vec3 M = normal(x + R * t); float F = .06 + .94 * pow(1. - max(dot(M, -R), 0.), 4.); c = mix(mix(vec3(.05,.10,.62), vec3(.25,.42,1.), .5 + .5 * dot(M, e2)), env(reflect(R, M)), F); }
+    float ao = 0.; for (int i = 1; i <= 4; i++) ao += phi(x + N * float(i) * 1.3) / float(i + 1);
+    c = mix(c, vec3(.05,.09,.5), clamp(ao * .55, 0., .6)); return c * vec3(.94,.96,1.) ; }
   void main(){
-    vec3 mid = vec3(31., n.yz * .5), at = mid + e1 * s.x * half_.x + e2 * s.y * half_.y, d = -e3, L = normalize(e1 * -.5 + e2 * .75 + e3 * .65), H = normalize(L + e3);
+    vec3 mid = vec3(31., n.yz * .5), at = mid + e1 * s.x * half_.x + e2 * (s.y * half_.y + 1.2), d = -e3;
     vec3 t0 = (vec3(0, .5, .5) - at) / d, t1 = (vec3(0, n.y - .5, n.z - .5) - at) / d;
     float near = max(min(t0.y, t1.y), min(t0.z, t1.z)), far = min(max(t0.y, t1.y), max(t0.z, t1.z)), px = fwidth(s.y * half_.y);
-    // 공
     vec3 m = at - b; float k = dot(m, d), q = length(m - d * k), inside = r * r - q * q, ts = inside > 0. ? -k - sqrt(inside) : 1e5, ball = clamp((r - q) / px + .5, 0., 1.);
     vec4 c = vec4(0);
-    if (ball > 0.) {
-      vec3 x = at + d * (inside > 0. ? ts : -k), N = normalize(x - b); float shade = 0.;
-      for (int i = 1; i <= 9; i++) shade = max(shade, phi(x + L * float(i) * 1.5) * (1. - float(i) * .06));
-      float close = phi(x + N * 1.8), lit = smoothstep(-.3, .9, dot(N, L)) * (1. - .55 * smoothstep(.2, .8, shade));
-      vec3 w = mix(vec3(.58,.63,.85), vec3(1.), .1 + .9 * lit) - close * vec3(.30,.24,.02) + pow(max(dot(N, H), 0.), 90.) * .35 * (1. - shade);
-      c = vec4(clamp(w, 0., 1.), 1) * ball;
-    }
-    // 물방울
+    // 바닥 그림자: 바닥의 점에서 위로 물의 두께를 더합니다.
+    float tf = (-1.5 - at.y) / d.y; vec3 g = at + d * tf; float thick = 0.; for (int i = 0; i < 9; i++) thick += texture(f, (vec3(g.x, 2. + float(i) * 3.6, g.z) + vec3(sin(float(i) * 2.4), 0, cos(float(i) * 2.4)) * 1.8) / n).r;
+    vec2 gb = (g.xz - b.xz) / r; float edge = smoothstep(-6., 5., g.z) * smoothstep(n.z + 8., n.z - 4., g.z);
+    c = vec4(.05,.09,.45,1) * edge * clamp(thick * .034 + .26 * exp(-dot(gb, gb) * 1.1), 0., .42);
+    if (ball > 0.) c = mix(c, vec4(clamp(chrome(at + d * (inside > 0. ? ts : -k), d), 0., 1.), 1), ball);
     float t = near, last = near, top = 0., tt = near, v = 0.; bool hit = false; far = min(far, ts);
     for (int i = 0; i < 90 && near < far; i++) { v = phi(at + d * t); if (v > .25) v = cubic(at + d * t); if (v > top) { top = v; tt = t; } if (v > .5) { hit = true; break; } last = t; if (t >= far) break; t = min(t + (v < .01 ? 1.6 : .55), far); }
     float a = 1.;
     if (hit) { float lo = last, hi = t; for (int i = 0; i < 7; i++) { float h = .5 * (lo + hi); if (cubic(at + d * h) > .5) hi = h; else lo = h; } t = hi; } else { t = tt; a = top > .3 ? clamp((cubic(at + d * tt) - .5) / (.22 * px) + 1., 0., 1.) : 0.; }
     if (a > 0.) {
-      vec3 x = at + d * t, N = normal(x); float D = max(dot(N, L), 0.), V = max(dot(N, e3), 0.), S = max(dot(N, H), 0.);
-      vec3 g = b - x; float p = dot(g, L), sh = p > 0. ? 1. - smoothstep(r * .7, r * 1.2, length(g - L * p)) : 0., R = length(g), ao = max(dot(N, g / R), 0.) * r * r / (R * R);
-      // 빛이 물속을 지나 반대쪽으로 새어 나오는 느낌
-      float thin = 1. - smoothstep(0., 5., phi(x + d * 2.) + phi(x + d * 4.) + phi(x + d * 6.) + phi(x + d * 9.) + phi(x + d * 12.)), glow = pow(max(dot(N, normalize(-L + e3 * .4)), 0.), 2.);
-      vec3 w = mix(vec3(.05,.07,.52), vec3(.23,.35,1.), .12 + .88 * D * (1. - .6 * sh)) + glow * vec3(.06,.12,.34) + thin * vec3(.10,.16,.12);
-      w = w * (1. - .4 * ao) + (pow(S, 24.) * .18 + pow(S, 160.) * .75) * (1. - .8 * sh) + pow(1. - V, 3.) * vec3(.22,.32,.42);
+      vec3 x = at + d * t, N = normal(x); float V = max(dot(N, -d), 0.), F = .035 + .965 * pow(1. - V, 4.5);
+      vec3 T = refract(d, N, 1. / 1.27), y = x, light = vec3(1); vec3 w = vec3(0); bool done = false;
+      // 물속으로 꺾여 들어간 빛을 따라가, 공에 닿거나 반대쪽 면으로 나올 때까지 지나온 두께만큼 푸르게 합니다. 안쪽 전반사는 한 번까지 셉니다.
+      for (int bounce = 0; bounce < 2 && !done; bounce++) {
+        float u = bounce == 0 ? .9 : 1.2, wall = hitBall(y, T); bool out_ = false; float pu = 0.;
+        for (int i = 0; i < 44; i++) { if (u > wall) break; if (phi(y + T * u) < .5) { out_ = true; break; } pu = u; u += .75; }
+        if (!out_) { u = min(u, wall); light *= exp(-water * u); w = light * chrome(y + T * u, T); done = true; break; }
+        for (int i = 0; i < 4; i++) { float h = .5 * (pu + u); if (phi(y + T * h) < .5) u = h; else pu = h; }
+        y += T * u; light *= exp(-water * u); vec3 M = -normal(y), O = refract(T, M, 1.27);
+        if (dot(O, O) > .1) { float z = hitBall(y, O); w = light * (z < 1e4 ? chrome(y + O * z, O) : back(O)); done = true; }
+        else T = reflect(T, M);
+      }
+      if (!done) w = light * env(T) * .9;
+      vec3 deep = vec3(.06,.12,.80); w = mix(w, deep, .10) + deep * .07;
+      w = mix(w, env(reflect(d, N)), F);
       c = vec4(clamp(w, 0., 1.), 1) * a + c * (1. - a);
     }
     o = c; }`;
@@ -176,6 +196,7 @@ function show(canvas, source) {
   gl.uniform3f(U("n"), X, Y, Z); gl.uniform3f(U("b"), ...DROP.ball); gl.uniform1f(U("r"), DROP.r);
   gl.uniform3f(U("e1"), cy, 0, -sy); gl.uniform3f(U("e2"), -sp * sy, cp, -sp * cy); gl.uniform3f(U("e3"), cp * sy, sp, cp * cy);
   const half = U("half_"), still = matchMedia("(prefers-reduced-motion:reduce)").matches, mix = new Uint8Array(size), spare = [];
+  let sharp = 1, slow = 0; // 느린 기기에서는 해상도를 낮춥니다.
   let a = null, b = null, next = null, asked = false, worker = null, phase = 0, before = 0, seen = false, raf = 0;
   const ask = steps => { if (asked) return; asked = true; const buffer = spare.pop(); worker.postMessage({ steps, buffer }, buffer ? [buffer.buffer] : []); };
   function start() {
@@ -183,7 +204,7 @@ function show(canvas, source) {
     worker.onmessage = e => { asked = false; if (!a) a = e.data; else if (!b) b = e.data; else next = e.data; if (still) return draw(); if (!next) ask(1); go(); };
   }
   function draw() {
-    const d = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (!w || !h || !a) return;
+    const d = Math.max(1.5, Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2)) * sharp, w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (!w || !h || !a) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     // 계산은 1초에 34단계이고, 그 사이는 앞뒤 결과를 섞어 부드럽게 보여 줍니다.
     let q = a; if (b) { const k = Math.round(Math.min(1, phase) * 256); for (let i = 0; i < size; i++) mix[i] = a[i] + ((b[i] - a[i]) * k >> 8); q = mix; }
@@ -191,7 +212,8 @@ function show(canvas, source) {
     const wide = DROP.VIEW / 2; gl.uniform2f(half, wide, wide * h / w); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const loop = now => {
-    raf = 0; phase += Math.min(50, now - before) / 1000 * RATE; before = now;
+    raf = 0; slow = Math.max(0, slow + (now - before > 30 && now - before < 400 ? 1 : -1)); if (slow > 24 && sharp > .5) { sharp *= .75; slow = 0; }
+    phase += Math.min(50, now - before) / 1000 * RATE; before = now;
     if (phase >= 1 && next) { spare.push(a); a = b; b = next; next = null; phase = Math.min(phase - 1, 1); ask(1); }
     draw(); go();
   };

@@ -5,7 +5,7 @@
 - 영어(기본) `index.html`, 한국어 `ko/index.html`. 빌드 과정이 없는 정적 사이트입니다.
 - 배포: GitHub 저장소의 Settings → Pages → Deploy from a branch → `main` / `/ (root)`
 - 파일을 고친 뒤 올리기 전에 `python3 tools/version.py`를 실행합니다. 방문자의 브라우저가 예전 파일을 쓰지 않게 합니다.
-- 연구 카드 그림: `node tools/spinodal.js`(평면 위 상분리)로 다시 만듭니다. 곡면 카드는 `assets/drop.js`가 화면에서 바로 계산합니다(3차원 물방울이 공 모양 장애물을 지나가는 유체 계산).
+- 연구 카드 그림은 모두 화면에서 바로 계산합니다. `assets/figures.js`: 휘젓는 Cahn–Hilliard(`mix`), 방울 속 순환을 따라가는 입자(`beads`), 공간 SIRS 감염 파동(`wave`). `assets/drop.js`: 3차원 물방울이 공 모양 장애물을 지나가는 유체 계산. `assets/spinodal.svg`는 WebGL2를 쓸 수 없을 때의 첫 카드 배경입니다(`node tools/spinodal.js`).
 
 ## 첫 화면 시뮬레이션
 

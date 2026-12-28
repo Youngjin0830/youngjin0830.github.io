@@ -14,28 +14,6 @@
   const t = v => esc(v && typeof v === "object" ? v[lang] : v);
   const $ = id => document.getElementById(id);
 
-  // 연구 주제 그림: 식에서 직접 계산한 선
-  const line = (pts, c = "", close = "") => `<path class="${c}" d="M${pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}${close}"/>`;
-  const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-  const figures = {
-    particles() { // 세 성분의 입자로 덮인 구형 방울. 입자는 구면에 붙은 원판이라 가장자리로 갈수록 납작해집니다.
-      const N = 1500, R = 100, L = [-.45, -.6, .66];
-      const dots = range(N, i => {
-        const y = 1 - (2 * i + 1) / N, q = Math.sqrt(1 - y * y), a = i * 2.399963, x = q * Math.cos(a), z = q * Math.sin(a);
-        if (z < .06) return "";
-        const g = Math.sin(2.6 * x + 1.7 * y + .8 * Math.sin(3 * y)) + .7 * Math.sin(3.1 * y - 2.2 * z + 1), light = Math.max(0, x * L[0] + y * L[1] + z * L[2]);
-        const c = g > .55 ? "var(--blue)" : g > -.45 ? "#8fa2ff" : "var(--ink)";
-        return `<ellipse rx="3.1" ry="${(3.1 * z).toFixed(2)}" transform="translate(${(200 + R * x).toFixed(1)} ${(104 + R * y).toFixed(1)}) rotate(${(Math.atan2(y, x) * 180 / Math.PI + 90).toFixed(0)})" fill="${c}" fill-opacity="${(.68 + .32 * light).toFixed(2)}"/>`;
-      }).join("");
-      return `<defs><radialGradient id="ball" cx=".34" cy=".26" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e3e7f3"/><stop offset="1" stop-color="#aab3d0"/></radialGradient><radialGradient id="shade"><stop offset="0" stop-color="#0b0d17" stop-opacity=".28"/><stop offset="1" stop-color="#0b0d17" stop-opacity="0"/></radialGradient></defs>
-        <g stroke="none"><ellipse cx="212" cy="213" rx="96" ry="13" fill="url(#shade)"/><circle cx="200" cy="104" r="102" fill="url(#ball)"/>${dots}</g>`;
-    },
-    surface() { // 변동성 곡면 모양의 격자
-      const n = 22, at = (i, j) => { const x = i / n * 2 - 1, y = j / n, z = (.95 * x * x - .22 * x) * (1.15 - .85 * y) + .12 * y; return [200 + x * 100 - (y - .5) * 78, 152 + (y - .5) * 75 + x * 22 - z * 70]; };
-      return range(n + 1, i => line(range(n + 1, j => at(i, j))) + line(range(n + 1, j => at(j, i)), i === n ? "a" : "")).join("");
-    },
-  };
-
   const other = ko ? `<a class="lang" lang="en" hreflang="en" href="../">English</a>` : `<a class="lang" lang="ko" hreflang="ko" href="ko/">한국어</a>`;
   $("nav").innerHTML = `<a class="brand" href="#hero">${t(S.name)}</a><nav>${["research", "publications", "talks", "background"].map(k => `<a href="#${k}">${T[k]}</a>`).join("")}${other}</nav>`;
 
@@ -48,7 +26,7 @@
     <h1>${t(S.name)}</h1><p class="other" lang="${ko ? "en" : "ko"}">${t(S.otherName)}</p>
     <p class="intro">${t(S.intro)}</p><p class="role">${t(S.role)}</p></div></div>
   <section class="s" id="research"><h2>${T.research}</h2>
-    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${r.figure === "drop" ? `<canvas class="surface" aria-hidden="true"></canvas>` : figures[r.figure] ? `<svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg>` : `<img src="${ko ? ".." : "."}/assets/${r.figure}.svg" alt="">`}</article>`).join("")}</div></section>
+    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${r.figure === "drop" ? `<canvas class="surface" aria-hidden="true"></canvas>` : `<canvas class="surface ${r.figure}" data-figure="${r.figure}" aria-hidden="true"></canvas>`}</article>`).join("")}</div></section>
   <section class="s" id="publications"><h2>${T.publications}</h2>
     <div class="tools"><button class="btn" data-f="first">${T.first} ${P.filter(p => p.first).length}</button><button class="btn" data-f="all">${T.all} ${P.length}</button><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}"></div>
     <div id="list" lang="en" aria-live="polite"></div><button class="btn more" id="morePapers"></button></section>
