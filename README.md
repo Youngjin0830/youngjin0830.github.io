@@ -5,6 +5,8 @@
 - 영어(기본) `index.html`, 한국어 `ko/index.html`. 빌드 과정이 없는 정적 사이트입니다.
 - 배포: GitHub 저장소의 Settings → Pages → Deploy from a branch → `main` / `/ (root)`
 
+- 연구 카드 그림: `node tools/spinodal.js`(평면 위 상분리), `node tools/surface.js`(매듭 곡면 위 상분리)로 다시 만듭니다.
+
 ## 첫 화면 시뮬레이션
 
 첫 화면의 물방울은 보존형 Allen–Cahn 방정식과 비압축 Navier–Stokes 방정식을 결합해 브라우저에서 실시간으로 푼 결과입니다.

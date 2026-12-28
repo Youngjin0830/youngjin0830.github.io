@@ -252,12 +252,19 @@
     new ResizeObserver(() => { fit(); draw(); }).observe(hero);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(hero);
     // 커서는 방울을 만들지 않고, 지나간 방향으로 유체를 밉니다.
-    let last = null, press = null;
+    let last = null, press = null, known = false;
+    const hint = document.getElementById("hint");
+    try { known = localStorage.getItem("hint") === "done"; } catch {}
+    if (hint && playing && !known) hint.hidden = false;
     // 클릭(또는 탭)하면 외력을 켜고 끕니다. 끌어서 휘저은 경우는 클릭으로 치지 않습니다.
     hero.addEventListener("pointerdown", ev => { press = [ev.clientX, ev.clientY]; });
     hero.addEventListener("click", ev => {
       if (!playing || press && Math.hypot(ev.clientX - press[0], ev.clientY - press[1]) > 8) return;
       forced = !forced;
+      if (hint && !hint.classList.contains("gone")) { // 한 번 클릭한 방문자에게는 다음부터 보이지 않습니다.
+        hint.classList.add("gone");
+        try { localStorage.setItem("hint", "done"); } catch {}
+      }
     });
     hero.addEventListener("pointerleave", () => { last = null; });
     hero.addEventListener("pointermove", ev => {

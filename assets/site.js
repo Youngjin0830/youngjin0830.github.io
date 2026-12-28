@@ -18,12 +18,6 @@
   const line = (pts, c = "", close = "") => `<path class="${c}" d="M${pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}${close}"/>`;
   const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const figures = {
-    cube() { // 정육면체 표면 격자와 꼭짓점 중심의 등거리선
-      const s = 100, X = [.866 * s, -.5 * s], Y = [-.866 * s, -.5 * s], Z = [0, s];
-      const faces = [[X, Y], [X, Z], [Y, Z]], at = (u, v, a, b) => [200 + u[0] * a + v[0] * b, 108 + u[1] * a + v[1] * b];
-      return faces.map(([u, v]) => range(9, i => line([at(u, v, i / 8, 0), at(u, v, i / 8, 1)]) + line([at(u, v, 0, i / 8), at(u, v, 1, i / 8)])).join("")
-        + [.38, .72].map(r => line(range(31, i => at(u, v, r * Math.cos(i * Math.PI / 60), r * Math.sin(i * Math.PI / 60))), "a")).join("")).join("");
-    },
     particles() { // 세 성분의 입자로 덮인 구형 방울. 입자는 구면에 붙은 원판이라 가장자리로 갈수록 납작해집니다.
       const N = 1500, R = 100, L = [-.45, -.6, .66];
       const dots = range(N, i => {
@@ -50,11 +44,11 @@
   const day = d => new Intl.DateTimeFormat(ko ? "ko-KR" : "en-US", { month: ko ? "long" : "short", day: "numeric", timeZone: "UTC" }).format(new Date(d));
 
   $("main").innerHTML = `
-  <div class="hero" id="hero"><canvas id="phase" aria-hidden="true"></canvas><div>
+  <div class="hero" id="hero"><canvas id="phase" aria-hidden="true"></canvas><p class="hint" id="hint" hidden>${matchMedia("(pointer:coarse)").matches ? (ko ? "탭해 보세요" : "Tap the bubbles") : (ko ? "클릭해 보세요" : "Click the bubbles")}</p><div>
     <h1>${t(S.name)}</h1><p class="other" lang="${ko ? "en" : "ko"}">${t(S.otherName)}</p>
     <p class="intro">${t(S.intro)}</p><p class="role">${t(S.role)}</p></div></div>
   <section class="s" id="research"><h2>${T.research}</h2>
-    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${figures[r.figure] ? `<svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg>` : `<img src="${ko ? ".." : "."}/assets/${r.figure}.svg" alt="">`}</article>`).join("")}</div></section>
+    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${r.figure === "knot" ? `<canvas class="surface" aria-hidden="true"></canvas>` : figures[r.figure] ? `<svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg>` : `<img src="${ko ? ".." : "."}/assets/${r.figure}.svg" alt="">`}</article>`).join("")}</div></section>
   <section class="s" id="publications"><h2>${T.publications}</h2>
     <div class="tools"><button class="btn" data-f="first">${T.first} ${P.filter(p => p.first).length}</button><button class="btn" data-f="all">${T.all} ${P.length}</button><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}"></div>
     <div id="list" lang="en" aria-live="polite"></div><button class="btn more" id="morePapers"></button></section>
