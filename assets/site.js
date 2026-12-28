@@ -48,7 +48,7 @@
     <h1>${t(S.name)}</h1><p class="other" lang="${ko ? "en" : "ko"}">${t(S.otherName)}</p>
     <p class="intro">${t(S.intro)}</p><p class="role">${t(S.role)}</p></div></div>
   <section class="s" id="research"><h2>${T.research}</h2>
-    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${r.figure === "car" ? `<canvas class="surface" aria-hidden="true"></canvas>` : figures[r.figure] ? `<svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg>` : `<img src="${ko ? ".." : "."}/assets/${r.figure}.svg" alt="">`}</article>`).join("")}</div></section>
+    <div class="themes">${S.research.map(r => `<article><h3>${t(r.title)}</h3><p>${t(r.text)}</p>${r.figure === "planet" ? `<canvas class="surface" aria-hidden="true"></canvas>` : figures[r.figure] ? `<svg viewBox="60 0 280 220" aria-hidden="true">${figures[r.figure]()}</svg>` : `<img src="${ko ? ".." : "."}/assets/${r.figure}.svg" alt="">`}</article>`).join("")}</div></section>
   <section class="s" id="publications"><h2>${T.publications}</h2>
     <div class="tools"><button class="btn" data-f="first">${T.first} ${P.filter(p => p.first).length}</button><button class="btn" data-f="all">${T.all} ${P.length}</button><input id="q" type="search" placeholder="${T.search}" aria-label="${T.search}"></div>
     <div id="list" lang="en" aria-live="polite"></div><button class="btn more" id="morePapers"></button></section>
