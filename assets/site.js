@@ -44,7 +44,7 @@
   const day = d => new Intl.DateTimeFormat(ko ? "ko-KR" : "en-US", { month: ko ? "long" : "short", day: "numeric", timeZone: "UTC" }).format(new Date(d));
 
   $("main").innerHTML = `
-  <div class="hero" id="hero"><canvas id="phase" aria-hidden="true"></canvas><p class="hint" id="hint" hidden>${matchMedia("(pointer:coarse)").matches ? (ko ? "탭해 보세요" : "Tap the bubbles") : (ko ? "클릭해 보세요" : "Click the bubbles")}</p><div>
+  <div class="hero" id="hero"><canvas id="phase" aria-hidden="true"></canvas><p class="hint" id="hint" hidden>${matchMedia("(pointer:coarse)").matches ? (ko ? "화면을 눌러 보세요" : "Tap anywhere") : (ko ? "화면을 클릭해 보세요" : "Click anywhere")}</p><div>
     <h1>${t(S.name)}</h1><p class="other" lang="${ko ? "en" : "ko"}">${t(S.otherName)}</p>
     <p class="intro">${t(S.intro)}</p><p class="role">${t(S.role)}</p></div></div>
   <section class="s" id="research"><h2>${T.research}</h2>
