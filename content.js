@@ -13,13 +13,13 @@ window.SITE = {
   address: { ko: "전남대학교 수학과, 광주 61186", en: "Department of Mathematics, Chonnam National University, Gwangju 61186, Republic of Korea" },
 
   research: [
-    { figure: "mix", title: { ko: "상태장 모델의 수치해법", en: "Numerical methods for phase-field models" },
+    { figure: "spinodal", title: { ko: "상태장 모델의 수치해법", en: "Numerical methods for phase-field models" },
       text: { ko: "Allen–Cahn과 Cahn–Hilliard 방정식을 정확하고 안정적으로 풉니다.", en: "Accurate, stable solvers for the Allen–Cahn and Cahn–Hilliard equations." } },
     { figure: "drop", title: { ko: "곡면 위의 계산", en: "Computation on curved surfaces" },
       text: { ko: "휘어진 표면에서 일어나는 상분리와 유체 흐름을 계산합니다.", en: "Phase separation and fluid flow on curved surfaces." } },
-    { figure: "beads", title: { ko: "다성분 유체와 입자", en: "Multi-component fluids and particles" },
+    { figure: "particles", title: { ko: "다성분 유체와 입자", en: "Multi-component fluids and particles" },
       text: { ko: "섞이지 않는 유체와 입자의 움직임을 모사합니다.", en: "Simulating immiscible fluids and moving particles." } },
-    { figure: "wave", title: { ko: "금융과 감염병 모델", en: "Models in finance and epidemiology" },
+    { figure: "surface", title: { ko: "금융과 감염병 모델", en: "Models in finance and epidemiology" },
       text: { ko: "옵션 가격과 감염병 확산을 수학으로 설명합니다.", en: "Mathematical models of option prices and epidemics." } },
   ],
 
