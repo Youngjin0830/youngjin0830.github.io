@@ -2,11 +2,11 @@
   const S = window.SITE, P = window.PUBLICATIONS, html = document.documentElement;
   const lang = html.lang, ko = lang === "ko";
   const T = ko ? {
-    research: "연구", publications: "논문", talks: "발표", background: "이력", contact: "연락처",
+    research: "연구", publications: "논문", talks: "발표", background: "이력", contact: "연락처", photos: "사진", top: "맨 위로", close: "닫기", explore: "둘러보기", links: "링크",
     first: "주저자", all: "전체", search: "제목, 저자, 학술지 검색", none: "검색 결과가 없습니다.", invited: "초청 강연", oral: "구두 발표", poster: "포스터",
     awards: "수상", books: "저서", more: n => `${n}편 모두 보기`, prev: "이전 발표", next: "다음 발표",
   } : {
-    research: "Research", publications: "Papers", talks: "Talks", background: "CV", contact: "Contact",
+    research: "Research", publications: "Papers", talks: "Talks", background: "CV", contact: "Contact", photos: "Photos", top: "Back to top", close: "Close", explore: "Explore", links: "Links",
     first: "First author", all: "All", search: "Search title, author or journal", none: "No matching papers.", invited: "Invited talk", oral: "Oral", poster: "Poster",
     awards: "Awards", books: "Books", more: n => `View all ${n}`, prev: "Previous talks", next: "Next talks",
   };
@@ -36,8 +36,9 @@
     },
   };
 
+  const photos = S.photos || [], parts = ["research", "publications", "talks", "background", ...(photos.length ? ["photos"] : [])], root = ko ? ".." : ".";
   const other = ko ? `<a class="lang" lang="en" hreflang="en" href="../">English</a>` : `<a class="lang" lang="ko" hreflang="ko" href="ko/">한국어</a>`;
-  $("nav").innerHTML = `<a class="brand" href="#hero">${t(S.name)}</a><nav>${["research", "publications", "talks", "background"].map(k => `<a href="#${k}">${T[k]}</a>`).join("")}${other}</nav>`;
+  $("nav").innerHTML = `<a class="brand" href="#hero">${t(S.name)}</a><nav>${parts.map(k => `<a href="#${k}">${T[k]}</a>`).join("")}${other}</nav>`;
 
   const arrow = d => `<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const OUT = arrow("M7 17 17 7M8 7h9v9"), LEFT = arrow("M20 12H4m7-7-7 7 7 7"), RIGHT = arrow("M4 12h16m-7-7 7 7-7 7");
@@ -57,8 +58,19 @@
   <section class="s" id="background"><h2>${T.background}</h2>
     <ol class="path">${S.background.map(x => `<li><span>${t(x.period)}</span><h3>${t(x.place)}</h3><div><p>${t(x.title)}</p>${x.note ? `<p class="meta">${t(x.note)}</p>` : ""}</div></li>`).join("")}</ol>
     <h3 class="sub">${T.awards}</h3><ul class="awards" lang="en">${S.awards.map(x => `<li><span>${esc(x.year)}</span><h4>${esc(x.title)}</h4><p>${esc(x.by)}</p></li>`).join("")}</ul>
-    <h3 class="sub">${T.books}</h3><ul class="books">${S.books.map(x => `<li><div><h4>${t(x.title)}</h4>${ko || x.title.en === x.title.ko ? "" : `<small lang="ko">${esc(x.title.ko)}</small>`}</div><p>${esc(x.publisher)}<span>${esc(x.year)}</span></p></li>`).join("")}</ul></section>`;
-  $("contact").innerHTML = `<a class="mail" href="mailto:${esc(S.email)}">${esc(S.email)}</a><div><span>${t(S.address)}</span>${S.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}<span>© ${new Date().getFullYear()} ${t(S.name)}</span></div>`;
+    <h3 class="sub">${T.books}</h3><ul class="books">${S.books.map(x => `<li><div><h4>${t(x.title)}</h4>${ko || x.title.en === x.title.ko ? "" : `<small lang="ko">${esc(x.title.ko)}</small>`}</div><p>${esc(x.publisher)}<span>${esc(x.year)}</span></p></li>`).join("")}</ul></section>${photos.length ? `
+  <section class="s" id="photos"><h2>${T.photos}</h2><div class="photos">${photos.map((x, i) => `<button data-i="${i}" style="--r:${x.width / x.height}"><img src="${root}/photos/${esc(x.file)}" width="${x.width}" height="${x.height}" alt="${t(x.caption)}" loading="lazy"><span>${t(x.caption)}</span></button>`).join("")}</div>
+    <dialog id="photo"><img alt=""><p></p><button class="round" aria-label="${T.close}">${arrow("M6 6l12 12M18 6 6 18")}</button></dialog></section>` : ""}`;
+  $("contact").innerHTML = `<div class="reach"><div><h2>${T.contact}</h2><a class="mail" href="mailto:${esc(S.email)}">${esc(S.email)}</a><p>${t(S.address)}</p></div>
+    <nav aria-label="${T.explore}"><h3>${T.explore}</h3>${parts.map(k => `<a href="#${k}">${T[k]}</a>`).join("")}</nav>
+    <nav aria-label="${T.links}"><h3>${T.links}</h3>${S.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}${other.replace(' class="lang"', "")}</nav></div>
+    <div class="end"><span>© ${new Date().getFullYear()} ${t(S.name)}</span><a href="#hero">${T.top} ${arrow("M12 20V4m-7 7 7-7 7 7")}</a></div>
+    <p class="sign" aria-hidden="true">${t(S.name)}</p>`;
+  const photo = $("photo");
+  if (photo) { // 사진을 누르면 크게 보여 줍니다.
+    document.querySelectorAll(".photos button").forEach(b => b.onclick = () => { const x = photos[b.dataset.i], img = photo.querySelector("img"); img.src = b.querySelector("img").src; img.alt = photo.querySelector("p").textContent = typeof x.caption === "object" ? x.caption[lang] : x.caption || ""; photo.showModal(); });
+    photo.onclick = () => photo.close();
+  }
 
   let filter = "first", open = false;
   const paint = () => {

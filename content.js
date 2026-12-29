@@ -51,6 +51,8 @@ window.SITE = {
     { year: 2024, title: "Outstanding Paper Award", by: "Korea University" },
     { year: 2023, title: "KU Graduate School Achievement Award", by: "Korea University" },
   ],
+  // 사진: photos 폴더에 넣은 파일 이름과 크기, 설명. 비어 있으면 사진 영역이 보이지 않습니다.
+  photos: [],
   books: [
     { year: 2023, title: { ko: "다상 유체 유동에 대한 상태장 모델링과 멀티그리드 수치기법", en: "Phase-Field Modeling and Multigrid Methods for Multiphase Flows" }, publisher: "Geobooks" },
     { year: 2022, title: { ko: "MATLAB 활용 수치해석", en: "Numerical Analysis with MATLAB" }, publisher: "Geobooks" },
