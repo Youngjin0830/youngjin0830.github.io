@@ -64,8 +64,7 @@
   $("contact").innerHTML = `<div class="reach"><div><h2>${T.contact}</h2><a class="mail" href="mailto:${esc(S.email)}">${esc(S.email)}</a><p>${t(S.address)}</p></div>
     <nav aria-label="${T.explore}"><h3>${T.explore}</h3>${parts.map(k => `<a href="#${k}">${T[k]}</a>`).join("")}</nav>
     <nav aria-label="${T.links}"><h3>${T.links}</h3>${S.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}${other.replace(' class="lang"', "")}</nav></div>
-    <div class="end"><span>© ${new Date().getFullYear()} ${t(S.name)}</span><a href="#hero">${T.top} ${arrow("M12 20V4m-7 7 7-7 7 7")}</a></div>
-    <p class="sign" aria-hidden="true">${t(S.name)}</p>`;
+    <div class="end"><span>© ${new Date().getFullYear()} ${t(S.name)}</span><a href="#hero">${T.top} ${arrow("M12 20V4m-7 7 7-7 7 7")}</a></div>`;
   const photo = $("photo");
   if (photo) { // 사진을 누르면 크게 보여 줍니다.
     document.querySelectorAll(".photos button").forEach(b => b.onclick = () => { const x = photos[b.dataset.i], img = photo.querySelector("img"); img.src = b.querySelector("img").src; img.alt = photo.querySelector("p").textContent = typeof x.caption === "object" ? x.caption[lang] : x.caption || ""; photo.showModal(); });
